@@ -205,3 +205,55 @@ activations, Z_values = forward_propagation(
 print("Output shape:", activations[-1].shape)
 print("Number of activation arrays:", len(activations))
 print("Number of Z arrays:", len(Z_values))
+
+def one_hot(y, num_classes):
+
+    Y = np.zeros((y.shape[0], num_classes))
+    Y[np.arange(y.shape[0]), y] = 1
+    return Y
+
+
+def calculate_loss(y_pred, y_true_onehot):
+   
+    eps = 1e-12                                 
+    y_pred = np.clip(y_pred, eps, 1 - eps)
+    m = y_true_onehot.shape[0]
+    return -np.sum(y_true_onehot * np.log(y_pred)) / m
+
+
+def activation_derivative(Z, A, activation_function):
+
+    if activation_function.lower() == "relu":
+        return (Z > 0).astype(float)
+    if activation_function.lower() == "sigmoid":
+        return A * (1 - A)
+    raise ValueError("activation must be 'sigmoid' or 'relu'")
+
+
+def backward(y_true_onehot, weights, activations, Z_values, activation_function):
+
+    m = y_true_onehot.shape[0]
+    L = len(weights)
+    dW = [None] * L
+    db = [None] * L
+
+  
+    dZ = (activations[-1] - y_true_onehot) / m
+
+    for l in range(L - 1, -1, -1):
+        dW[l] = activations[l].T @ dZ                
+        db[l] = np.sum(dZ, axis=0, keepdims=True)
+        if l > 0:
+            dA = dZ @ weights[l].T                    
+            dZ = dA * activation_derivative(Z_values[l - 1], activations[l],
+                                            activation_function)
+    return dW, db
+
+
+def update_parameters(weights, biases, dW, db, learning_rate):
+  
+    for i in range(len(weights)):
+        weights[i] -= learning_rate * dW[i]
+        biases[i] -= learning_rate * db[i]
+    return weights, biases
+
