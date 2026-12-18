@@ -103,7 +103,8 @@ for i, class_name in enumerate(class_names):
 
 plt.suptitle("Sample Images from Each Class")
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
+plt.pause(0.1)
 ##------------------------------------------------------------------------------
 # Split the data
 from sklearn.model_selection import train_test_split
@@ -130,8 +131,10 @@ hidden_layers = []
 for i in range(num_hidden_layers):
     neurons = int(input(f" Enter number of neurons in hidden layer {i+1}: "))
     hidden_layers.append(neurons)
-activation_function = input("choose activation function(Sigmoid/Relu): ")
-layer_sizes = [X_train.shape[1]] + hidden_layers + [8]
+activation_function = input("choose activation function(Sigmoid/Relu): ").strip().lower()
+while activation_function not in ("sigmoid", "relu"):
+    activation_function = input("Invalid. Type sigmoid or relu: ").strip().lower()
+layer_sizes = [X_train.shape[1]] + hidden_layers + [len(class_names)]
 
 
 # calculationg weights and biases
@@ -152,7 +155,8 @@ for i in range(len(layer_sizes)-1):
 
 # functions
 def sigmoid(z):
-    return 1 /(1 + np.exp(-z))
+    z = np.clip(z, -500, 500)
+    return 1 / (1 + np.exp(-z))
 
 def relu(z):
     return np.maximum(0,z)
@@ -194,17 +198,7 @@ def forward_propagation(X , weights , biases , activation_function):
     
     return activations , Z_values
 
-# example 
-activations, Z_values = forward_propagation(
-    X_train[:5],
-    weights,
-    biases,
-    activation_function
-)
 
-print("Output shape:", activations[-1].shape)
-print("Number of activation arrays:", len(activations))
-print("Number of Z arrays:", len(Z_values))
 
 def one_hot(y, num_classes):
 
@@ -257,3 +251,4 @@ def update_parameters(weights, biases, dW, db, learning_rate):
         biases[i] -= learning_rate * db[i]
     return weights, biases
 
+plt.show()#keep it at the end of the program ya gama3a
